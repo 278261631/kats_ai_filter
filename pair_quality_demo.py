@@ -12,8 +12,8 @@
 
 示例用法（在其他 Python 代码中调用）：
     from pair_quality_demo import classify_pair
-    label = classify_pair("pair_quality_cnn.pth", ref_path, aligned_path)
-    print(label)  # good 或 bad
+    label, prob = classify_pair("pair_quality_cnn.pth", ref_path, aligned_path)
+    print(label, prob)  # good / bad 以及置信度
 """
 
 from typing import Tuple
@@ -25,8 +25,12 @@ from torchvision import transforms
 from pair_quality_classifier import load_trained_model
 
 
-def classify_pair(model_path: str, ref_path: str, aligned_path: str) -> str:
-    """给定模型文件和一对图片路径，返回 "good" 或 "bad"。"""
+def classify_pair(model_path: str, ref_path: str, aligned_path: str) -> Tuple[str, float]:
+    """给定模型文件和一对图片路径，返回 (label, prob)。
+
+    label: "good" 或 "bad"
+    prob:  预测类别的置信度（0~1 浮点数）
+    """
 
     model, device, image_size = load_trained_model(model_path)
 
@@ -50,8 +54,10 @@ def classify_pair(model_path: str, ref_path: str, aligned_path: str) -> str:
         outputs = model(x)
         probs = torch.softmax(outputs, dim=1)[0]
         pred_label = int(torch.argmax(probs).item())
+        prob = float(probs[pred_label].item())
 
-    return "good" if pred_label == 1 else "bad"
+    label = "good" if pred_label == 1 else "bad"
+    return label, prob
 
 
 if __name__ == "__main__":
@@ -64,6 +70,6 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    label = classify_pair(args.model, args.ref, args.aligned)
-    print(label)
+    label, prob = classify_pair(args.model, args.ref, args.aligned)
+    print(f"{label} {prob:.4f}")
 
