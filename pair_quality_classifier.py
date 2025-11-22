@@ -5,17 +5,23 @@
 
 使用方法示例（在仓库根目录 E:/github/kats_ai_filter 下，Python 3.10）：
 
-1. 训练模型：
-   python pair_quality_classifier.py train --data_root F:/AI --epochs 20
+1. 训练模型（建议命令）：
+   C:\Python\Python310\python pair_quality_classifier.py train --data_root F:/AI --epochs 20
 
-2. 预测单个样本：
-   python pair_quality_classifier.py predict \
+2. 在全部 F:/AI 上验证：
+   C:\Python\Python310\python pair_quality_classifier.py eval --model pair_quality_cnn.pth --data_root F:/AI
+
+3. 在测试目录 E:/ai/test 上生成可视化结果：
+   C:\Python\Python310\python pair_quality_classifier.py visualize --model pair_quality_cnn.pth --data_root E:/ai/test --output_dir E:/ai/test_vis
+
+4. 预测单个样本（命令行）：
+   C:\Python\Python310\python pair_quality_classifier.py predict \
        --model pair_quality_cnn.pth \
-       --ref F:/AI/good/xxx_reference.png \
-       --aligned F:/AI/good/xxx_aligned.png
+       --ref F:/AI/good/xxx_1_reference.png \
+       --aligned F:/AI/good/xxx_2_aligned.png
 
 依赖：
-    pip install torch torchvision pillow
+    C:\Python\Python310\python -m pip install torch torchvision pillow matplotlib
 
 注意：这里只使用 reference 和 aligned 的差异图像作为输入特征。
 """
